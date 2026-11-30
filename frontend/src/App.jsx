@@ -1,30 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
-import { useAuth } from './context/useAuth';
 import ProtectedRoute from './components/ProtectedRoute';
-import Navbar from './components/Navbar';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
-
-function DashboardPlaceholder({ title }) {
-  const { user } = useAuth();
-  return (
-    <div className="min-h-screen bg-[#FAFAFB]">
-      <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
-          <h1 className="font-display text-2xl font-bold text-slate-900">{title}</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Signed in as <span className="font-semibold">{user?.email}</span> ({user?.role}).
-            Full dashboard view will be added in the next step!
-          </p>
-        </div>
-      </main>
-    </div>
-  );
-}
+import StoresPage from './pages/StoresPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import OwnerDashboardPage from './pages/OwnerDashboardPage';
 
 export default function App() {
   return (
@@ -52,7 +35,7 @@ export default function App() {
             path="/stores"
             element={
               <ProtectedRoute allowedRoles={['USER']}>
-                <DashboardPlaceholder title="Normal User — Store Discovery" />
+                <StoresPage />
               </ProtectedRoute>
             }
           />
@@ -60,7 +43,7 @@ export default function App() {
             path="/admin"
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
-                <DashboardPlaceholder title="System Administrator Console" />
+                <AdminDashboardPage />
               </ProtectedRoute>
             }
           />
@@ -68,7 +51,7 @@ export default function App() {
             path="/owner"
             element={
               <ProtectedRoute allowedRoles={['STORE_OWNER']}>
-                <DashboardPlaceholder title="Store Owner Analytics" />
+                <OwnerDashboardPage />
               </ProtectedRoute>
             }
           />
