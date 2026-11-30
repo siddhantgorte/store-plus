@@ -38,6 +38,7 @@ export async function listStoresForUser(req, res, next) {
         name: true,
         email: true,
         address: true,
+        bannerImage: true,
         createdAt: true,
         ratings: {
           select: {

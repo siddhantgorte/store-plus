@@ -302,7 +302,11 @@ export default function StoresPage() {
                 key={store.id}
                 className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10"
               >
-                <StoreCoverBanner storeId={store.id} storeName={store.name} />
+                <StoreCoverBanner
+                  storeId={store.id}
+                  storeName={store.name}
+                  bannerImage={store.bannerImage}
+                />
 
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>

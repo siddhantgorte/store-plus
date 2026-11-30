@@ -82,33 +82,36 @@ async function main() {
 
   const storeLumina = await prisma.store.upsert({
     where: { email: 'contact@luminastore.app' },
-    update: {},
+    update: { bannerImage: '/images/store-cover-1.png' },
     create: {
       name: 'Lumina Lifestyle Concept Store',
       email: 'contact@luminastore.app',
       address: '245 Mercer Street, SoHo, New York, NY',
+      bannerImage: '/images/store-cover-1.png',
       ownerId: ownerLumina.id,
     },
   });
 
   const storeKinetix = await prisma.store.upsert({
     where: { email: 'hello@kinetixkicks.app' },
-    update: {},
+    update: { bannerImage: '/images/store-cover-2.png' },
     create: {
       name: 'Kinetix Urban Sneaker Flagship',
       email: 'hello@kinetixkicks.app',
       address: '718 Melrose Avenue, Los Angeles, CA',
+      bannerImage: '/images/store-cover-2.png',
       ownerId: ownerKinetix.id,
     },
   });
 
   const storeVelvet = await prisma.store.upsert({
     where: { email: 'brew@velvetbeanco.app' },
-    update: {},
+    update: { bannerImage: '/images/store-cover-3.png' },
     create: {
       name: 'Velvet Bean Artisan Coffee Co',
       email: 'brew@velvetbeanco.app',
       address: '412 South Congress Avenue, Austin, TX',
+      bannerImage: '/images/store-cover-3.png',
       ownerId: ownerVelvet.id,
     },
   });

@@ -4,12 +4,14 @@ import {
   CheckCircle2,
   Circle,
   Eye,
+  ImagePlus,
   Mail,
   MapPin,
   Plus,
   ShieldCheck,
   Star,
   Store,
+  Trash2,
   Users,
   X,
 } from 'lucide-react';
@@ -40,6 +42,7 @@ const INITIAL_STORE_FORM = {
   name: '',
   email: '',
   address: '',
+  bannerImage: '',
   ownerMode: 'inline',
   ownerId: '',
   ownerName: '',
@@ -47,6 +50,29 @@ const INITIAL_STORE_FORM = {
   ownerAddress: '',
   ownerPassword: '',
 };
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image file'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.onload = () => {
+        const maxWidth = 1200;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState({ totalUsers: 0, totalStores: 0, totalRatings: 0 });
@@ -219,6 +245,22 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleBannerFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setStoreFormErrors((p) => ({ ...p, bannerImage: 'Please select an image file (PNG, JPG, WebP)' }));
+      return;
+    }
+    try {
+      const compressed = await compressImageFile(file);
+      setStoreForm((p) => ({ ...p, bannerImage: compressed }));
+      setStoreFormErrors((p) => ({ ...p, bannerImage: '' }));
+    } catch (err) {
+      toast.error(err.message || 'Could not process image');
+    }
+  };
+
   const handleCreateStore = async (e) => {
     e.preventDefault();
     const errs = {
@@ -226,6 +268,16 @@ export default function AdminDashboardPage() {
       email: validateEmail(storeForm.email),
       address: validateAddress(storeForm.address),
     };
+
+    const trimmedBanner = storeForm.bannerImage.trim();
+    if (
+      trimmedBanner &&
+      !/^https?:\/\/.+/i.test(trimmedBanner) &&
+      !trimmedBanner.startsWith('/images/') &&
+      !trimmedBanner.startsWith('data:image/')
+    ) {
+      errs.bannerImage = 'Enter a valid http(s) image URL or upload an image file';
+    }
 
     if (storeForm.ownerMode === 'existing') {
       if (!storeForm.ownerId) errs.ownerId = 'Please select an existing Store Owner';
@@ -246,6 +298,7 @@ export default function AdminDashboardPage() {
       name: storeForm.name.trim(),
       email: storeForm.email.trim(),
       address: storeForm.address.trim(),
+      ...(trimmedBanner ? { bannerImage: trimmedBanner } : {}),
       ...(storeForm.ownerMode === 'existing'
         ? { ownerId: Number(storeForm.ownerId) }
         : {
@@ -729,6 +782,70 @@ export default function AdminDashboardPage() {
             error={storeFormErrors.address}
             placeholder="Store physical address (max 400 characters)"
           />
+
+          <div className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Store Banner Image (Optional)
+              </label>
+              {storeForm.bannerImage && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStoreForm((p) => ({ ...p, bannerImage: '' }));
+                    setStoreFormErrors((p) => ({ ...p, bannerImage: '' }));
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-500"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Remove
+                </button>
+              )}
+            </div>
+
+            {storeForm.bannerImage && (
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <img
+                  src={storeForm.bannerImage}
+                  alt="Store banner preview"
+                  className="h-28 w-full object-cover"
+                />
+              </div>
+            )}
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 shrink-0">
+                <ImagePlus className="h-4 w-4 text-indigo-600" />
+                <span>Upload Image</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleBannerFileChange}
+                  className="hidden"
+                />
+              </label>
+
+              <input
+                type="text"
+                value={
+                  storeForm.bannerImage.startsWith('data:image/') ? '' : storeForm.bannerImage
+                }
+                onChange={(e) => {
+                  setStoreForm((p) => ({ ...p, bannerImage: e.target.value }));
+                  setStoreFormErrors((p) => ({ ...p, bannerImage: '' }));
+                }}
+                placeholder={
+                  storeForm.bannerImage.startsWith('data:image/')
+                    ? 'Uploaded image attached (click Remove to switch)'
+                    : 'Or paste image URL (https://...)'
+                }
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            {storeFormErrors.bannerImage && (
+              <p className="text-xs font-medium text-rose-600">{storeFormErrors.bannerImage}</p>
+            )}
+          </div>
 
           <div className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">

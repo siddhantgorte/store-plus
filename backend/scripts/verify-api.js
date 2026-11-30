@@ -148,6 +148,10 @@ async function run() {
     assert.equal(ownerDash.status, 200);
     assert.equal(typeof ownerDash.data.summary.averageRating, 'number');
     assert.ok(Array.isArray(ownerDash.data.raters));
+    if (ownerDash.data.raters.length > 0) {
+      assert.equal(ownerDash.data.raters[0].email, undefined);
+      assert.equal(ownerDash.data.raters[0].address, undefined);
+    }
     console.log('✓ GET /api/owner/dashboard -> 200 OK', {
       averageRating: ownerDash.data.summary.averageRating,
       ratersCount: ownerDash.data.raters.length,
