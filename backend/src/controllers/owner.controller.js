@@ -25,8 +25,6 @@ export async function getOwnerDashboard(req, res, next) {
               select: {
                 id: true,
                 name: true,
-                email: true,
-                address: true,
               },
             },
           },
@@ -61,8 +59,6 @@ export async function getOwnerDashboard(req, res, next) {
         storeName: store.name,
         userId: entry.user.id,
         name: entry.user.name,
-        email: entry.user.email,
-        address: entry.user.address,
         rating: entry.rating,
         createdAt: entry.createdAt,
         updatedAt: entry.updatedAt,
@@ -77,8 +73,6 @@ export async function getOwnerDashboard(req, res, next) {
 
     const sortedRaters = sortRecords(activeRatings, sortBy, sortOrder, [
       'name',
-      'email',
-      'address',
       'storeName',
       'rating',
       'createdAt',

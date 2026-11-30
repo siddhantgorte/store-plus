@@ -14,6 +14,13 @@ export function notFoundHandler(req, res) {
 }
 
 export function errorHandler(err, _req, res, _next) {
+  if (err?.code === 'P1001' || err?.code === 'P1002') {
+    return res.status(503).json({
+      success: false,
+      message: 'Database is temporarily unreachable. Please try again in a moment.',
+    });
+  }
+
   if (err?.code === 'P2002') {
     const target = Array.isArray(err.meta?.target) ? err.meta.target.join(', ') : 'field';
     return res.status(409).json({

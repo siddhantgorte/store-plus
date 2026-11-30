@@ -253,7 +253,7 @@ export async function listStores(req, res, next) {
 
 export async function createStore(req, res, next) {
   try {
-    const { name, email, address, ownerId, owner } = req.body;
+    const { name, email, address, bannerImage, ownerId, owner } = req.body;
 
     const existingStore = await prisma.store.findUnique({ where: { email } });
     if (existingStore) {
@@ -300,6 +300,7 @@ export async function createStore(req, res, next) {
           name,
           email,
           address,
+          bannerImage: bannerImage || null,
           ownerId: resolvedOwnerId,
         },
         include: {

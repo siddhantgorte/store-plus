@@ -64,7 +64,7 @@ export default function Navbar() {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-700"
               >
                 <KeyRound className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Password</span>
+                <span>Update Password</span>
               </button>
 
               <button

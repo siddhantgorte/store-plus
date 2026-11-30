@@ -83,9 +83,19 @@ describe('StorePlus Zod Validators', () => {
       name: 'Lumina Lifestyle Concept Store',
       email: 'store@lumina.app',
       address: '100 Market Street',
+      bannerImage: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a',
       ownerId: 2,
     });
     assert.equal(withExisting.success, true);
+
+    const withBadBanner = adminCreateStoreSchema.safeParse({
+      name: 'Lumina Lifestyle Concept Store',
+      email: 'store@lumina.app',
+      address: '100 Market Street',
+      bannerImage: 'javascript:alert(1)',
+      ownerId: 2,
+    });
+    assert.equal(withBadBanner.success, false);
 
     const withNeither = adminCreateStoreSchema.safeParse({
       name: 'Lumina Lifestyle Concept Store',

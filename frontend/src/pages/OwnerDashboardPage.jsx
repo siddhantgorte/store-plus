@@ -53,17 +53,6 @@ export default function OwnerDashboardPage() {
       label: 'Customer Name',
       render: (row) => <span className="font-semibold text-slate-900">{row.name}</span>,
     },
-    { key: 'email', label: 'Email' },
-    {
-      key: 'address',
-      label: 'Address',
-      render: (row) => (
-        <span className="inline-flex items-start gap-1 text-slate-600">
-          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-          <span>{row.address}</span>
-        </span>
-      ),
-    },
     ...(stores.length > 1
       ? [
           {
@@ -224,7 +213,7 @@ export default function OwnerDashboardPage() {
           {!loading && raters.length === 0 ? (
             <EmptyStateVisual
               title="No ratings submitted yet"
-              description="Once customers rate your store, their names, addresses, and scores will appear here."
+              description="Once customers rate your store, their names and rating scores will appear here."
             />
           ) : (
             <SortableTable

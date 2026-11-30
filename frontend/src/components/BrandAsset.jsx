@@ -36,31 +36,34 @@ export function BrandLogo({ size = 'md', showWordmark = true, darkText = true })
   );
 }
 
-export function StoreCoverBanner({ storeId = 1, storeName = '' }) {
-  const [imgError, setImgError] = useState(false);
-  const coverIndex = ((Number(storeId) || 1) - 1) % 3 + 1;
-  const src = `/images/store-cover-${coverIndex}.png`;
+export function StoreCoverBanner({ storeId = 1, storeName = '', bannerImage = '' }) {
+  const [failedSrc, setFailedSrc] = useState('');
+  const numericId = Number(storeId);
+  const seededFallback =
+    numericId >= 1 && numericId <= 3 ? `/images/store-cover-${numericId}.png` : '';
+  const src = bannerImage || seededFallback;
 
   const gradients = [
     'from-indigo-500/90 via-violet-500/80 to-fuchsia-500/80',
     'from-slate-900 via-indigo-900 to-violet-800',
     'from-amber-400/90 via-orange-400/85 to-rose-500/85',
   ];
+  const gradientIndex = ((numericId || 1) - 1) % gradients.length;
+  const showImage = Boolean(src) && failedSrc !== src;
 
   return (
     <div className="relative h-36 w-full overflow-hidden bg-slate-100">
-      {!imgError ? (
+      {showImage ? (
         <img
+          key={src}
           src={src}
           alt={storeName || 'Store cover'}
-          onError={() => setImgError(true)}
+          onError={() => setFailedSrc(src)}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
       ) : (
         <div
-          className={`flex h-full w-full items-center justify-between bg-gradient-to-br ${
-            gradients[coverIndex - 1]
-          } px-5 text-white`}
+          className={`flex h-full w-full items-center justify-between bg-gradient-to-br ${gradients[gradientIndex]} px-5 text-white`}
         >
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-sm">

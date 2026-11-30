@@ -31,11 +31,12 @@ model User {
 }
 
 model Store {
-  id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(60)
-  email     String   @unique @db.VarChar(255)
-  address   String   @db.VarChar(400)
-  ownerId   Int
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(60)
+  email       String   @unique @db.VarChar(255)
+  address     String   @db.VarChar(400)
+  bannerImage String?
+  ownerId     Int
   owner     User     @relation("StoreOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   ratings   Rating[]
   createdAt DateTime @default(now())

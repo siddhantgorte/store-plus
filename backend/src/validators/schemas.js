@@ -64,11 +64,27 @@ export const adminCreateUserSchema = z.object({
   }),
 });
 
+export const bannerImageSchema = z
+  .string()
+  .trim()
+  .max(2_000_000, 'Banner image size is too large')
+  .refine(
+    (val) =>
+      val === '' ||
+      /^https?:\/\/.+/i.test(val) ||
+      val.startsWith('/images/') ||
+      /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val),
+    'Banner image must be an http(s) URL or uploaded PNG/JPEG/WebP image'
+  )
+  .optional()
+  .transform((val) => (val ? val : undefined));
+
 export const adminCreateStoreSchema = z
   .object({
     name: nameSchema,
     email: emailSchema,
     address: addressSchema,
+    bannerImage: bannerImageSchema,
     ownerId: z.coerce.number().int().positive().optional(),
     owner: z
       .object({
